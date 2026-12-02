@@ -41,8 +41,18 @@ These are set in Framer and come with each export, so don't add them by hand:
 
    (`sed -i ''` is the macOS form; on Linux use `sed -i`.)
 
-4. Check each page: the first lines should read `<!-- Made in Framer -->` and `<!-- Published <date> -->`, followed by `<head><base href=...>`.
-5. Commit and push to `main`.
+4. Point the canonical and `og:url` tags to our domain. Framer writes its own `framer.app` address there, which would make Google index the Framer copy instead of our site:
+
+   ```sh
+   for f in index.html alumni-cohort1.html alumni-cohort2.html; do
+     sed -i '' -E 's#(<link rel="canonical" href=|<meta property="og:url" content=)"https://streamlined-wonders-781944\.framer\.app/#\1"https://nexus.ai.chula.ac.th/#g' "$f"
+   done
+   ```
+
+   Leave `<base href>` pointing to framer.app: the page scripts need it to load.
+
+5. Check each page: the first lines should read `<!-- Made in Framer -->` and `<!-- Published <date> -->`, followed by `<head><base href=...>`. Running `grep -o 'nexus.ai.chula.ac.th' index.html | wc -l` should print `2` (the canonical and `og:url` tags); do the same for the cohort pages.
+6. Commit and push to `main`.
 
 ## Deployment
 

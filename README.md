@@ -46,12 +46,15 @@ These are set in Framer and come with each export, so don't add them by hand:
    ```sh
    for f in index.html alumni-cohort1.html alumni-cohort2.html; do
      sed -i '' -E 's#(<link rel="canonical" href=|<meta property="og:url" content=)"https://streamlined-wonders-781944\.framer\.app/#\1"https://nexus.ai.chula.ac.th/#g' "$f"
+     sed -i '' -E 's#(<link rel="canonical" href="https://nexus\.ai\.chula\.ac\.th/[^"]*") data-framer-generated-canonical>#\1>#' "$f"
    done
    ```
 
+   The second `sed` removes Framer's `data-framer-generated-canonical` marker. Without it, Framer's scripts treat the tag as our own and leave it alone; with it, they reset it to framer.app after the page loads.
+
    Leave `<base href>` pointing to framer.app: the page scripts need it to load.
 
-5. Check each page: the first lines should read `<!-- Made in Framer -->` and `<!-- Published <date> -->`, followed by `<head><base href=...>`. Running `grep -o 'nexus.ai.chula.ac.th' index.html | wc -l` should print `2` (the canonical and `og:url` tags); do the same for the cohort pages.
+5. Check each page: the first lines should read `<!-- Made in Framer -->` and `<!-- Published <date> -->`, followed by `<head><base href=...>`. Running `grep -o 'nexus.ai.chula.ac.th' index.html | wc -l` should print `2` (the canonical and `og:url` tags), and `grep -c 'data-framer-generated-canonical' index.html` should print `0`. Do the same for the cohort pages.
 6. Commit and push to `main`.
 
 ## Deployment

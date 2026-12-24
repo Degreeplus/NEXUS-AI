@@ -54,8 +54,27 @@ These are set in Framer and come with each export, so don't add them by hand:
 
    Leave `<base href>` pointing to framer.app: the page scripts need it to load.
 
-5. Check each page: the first lines should read `<!-- Made in Framer -->` and `<!-- Published <date> -->`, followed by `<head><base href=...>`. Running `grep -o 'nexus.ai.chula.ac.th' index.html | wc -l` should print `2` (the canonical and `og:url` tags), and `grep -c 'data-framer-generated-canonical' index.html` should print `0`. Do the same for the cohort pages.
-6. Commit and push to `main`.
+5. If the homepage popup is running (see "Homepage popup" below), add its loader line back to `index.html`.
+6. Check each page: the first lines should read `<!-- Made in Framer -->` and `<!-- Published <date> -->`, followed by `<head><base href=...>`. Running `grep -o 'nexus.ai.chula.ac.th' index.html | wc -l` should print `2` (the canonical and `og:url` tags), and `grep -c 'data-framer-generated-canonical' index.html` should print `0`. Do the same for the cohort pages.
+7. Commit and push to `main`.
+
+## Homepage popup
+
+The homepage shows an event poster in a popup, currently the NEXUS AI 3 Open House "AI 2027: The Race to Scale" on 8 Jan 2027. Its burgundy button opens the HubSpot registration form in a second popup.
+
+- `assets/open-house-ai2027.jpg`: the poster (1280×1600 JPEG).
+- `assets/seminar-popup.js`: the popup code. The settings are at the top under `CONFIG`: image, button text, form link, and `hideAfter`, the date and time after which the popup stops showing.
+- It shows on every visit to the homepage.
+- It sends Google Tag Manager events: `seminar_popup_view`, `seminar_popup_register_click`, `seminar_popup_close` and `seminar_form_close`.
+- `index.html` loads it with one line inside the `bodyEnd` comment block. Framer's download doesn't include this line, so add it back after each update:
+
+  ```html
+  <script>(function(){var s=document.createElement("script");s.src=new URL("assets/seminar-popup.js",location.href).href;document.body.appendChild(s)})()</script>
+  ```
+
+  It builds the address from `location.href` (the page's real address), so the file loads from our own domain, and also when `index.html` is opened directly from disk. A plain `assets/...` path would load from framer.app because of the `<base href>`.
+
+To change the event, replace the image and update `CONFIG`. To remove the popup, delete the loader line from `index.html`.
 
 ## Deployment
 
